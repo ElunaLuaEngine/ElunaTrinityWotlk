@@ -378,6 +378,16 @@ namespace WorldPackets
             uint32 Timer = 0;
         };
 
+        class ZoneUpdate final : public ClientPacket
+        {
+        public:
+            explicit ZoneUpdate(WorldPacket&& packet) : ClientPacket(CMSG_ZONEUPDATE, std::move(packet)) { }
+
+            void Read() override;
+
+            uint32 NewZone = 0;
+        };
+
         class ExplorationExperience final : public ServerPacket
         {
         public:
@@ -436,6 +446,24 @@ namespace WorldPackets
             int32 Max = 0;
             int32 Result = 0;
             ObjectGuid Roller;
+        };
+
+        class EnableBarberShop final : public ServerPacket
+        {
+        public:
+            explicit EnableBarberShop() : ServerPacket(SMSG_ENABLE_BARBER_SHOP, 0) { }
+
+            WorldPacket const* Write() override { return &_worldPacket; }
+        };
+
+        class PhaseShiftChange final : public ServerPacket
+        {
+        public:
+            explicit PhaseShiftChange() : ServerPacket(SMSG_SET_PHASE_SHIFT, 4) { }
+
+            WorldPacket const* Write() override;
+
+            uint32 Phaseshift = 0;
         };
 
         class DurabilityDamageDeath final : public ServerPacket

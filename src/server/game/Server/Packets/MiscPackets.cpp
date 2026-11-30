@@ -230,6 +230,11 @@ WorldPacket const* WorldPackets::Misc::StopMirrorTimer::Write()
     return &_worldPacket;
 }
 
+void WorldPackets::Misc::ZoneUpdate::Read()
+{
+    _worldPacket >> NewZone;
+}
+
 WorldPacket const* WorldPackets::Misc::ExplorationExperience::Write()
 {
     _worldPacket << int32(AreaID);
@@ -271,6 +276,13 @@ WorldPacket const* WorldPackets::Misc::RandomRoll::Write()
     _worldPacket << uint32(Max);
     _worldPacket << uint32(Result);
     _worldPacket << Roller;
+
+    return &_worldPacket;
+}
+
+WorldPacket const* WorldPackets::Misc::PhaseShiftChange::Write()
+{
+    _worldPacket << uint32(Phaseshift);
 
     return &_worldPacket;
 }

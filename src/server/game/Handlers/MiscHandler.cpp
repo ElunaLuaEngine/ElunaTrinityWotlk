@@ -458,12 +458,9 @@ void WorldSession::HandleTogglePvP(WorldPackets::Misc::TogglePvP& togglePvP)
     }
 }
 
-void WorldSession::HandleZoneUpdateOpcode(WorldPacket& recvData)
+void WorldSession::HandleZoneUpdateOpcode(WorldPackets::Misc::ZoneUpdate& zoneUpdate)
 {
-    uint32 newZone;
-    recvData >> newZone;
-
-    TC_LOG_DEBUG("network", "WORLD: Recvd ZONE_UPDATE: {}", newZone);
+    TC_LOG_DEBUG("network", "WORLD: Recvd ZONE_UPDATE: {}", zoneUpdate.NewZone);
 
     // use server side data, but only after update the player position. See Player::UpdatePosition().
     GetPlayer()->SetNeedsZoneUpdate(true);
@@ -878,7 +875,7 @@ void WorldSession::HandleSetActionBarToggles(WorldPackets::Character::SetActionB
     GetPlayer()->SetMultiActionBars(packet.Mask);
 }
 
-void WorldSession::HandlePlayedTime(WorldPackets::Character::PlayedTimeClient& packet)
+void WorldSession::HandlePlayedTime(WorldPackets::Character::RequestPlayedTime& packet)
 {
     WorldPackets::Character::PlayedTime playedTime;
     playedTime.TotalTime = _player->GetTotalPlayedTime();
@@ -1228,11 +1225,11 @@ void WorldSession::HandleReadyForAccountDataTimes(WorldPacket& /*recvData*/)
     SendAccountDataTimes(GLOBAL_CACHE_MASK);
 }
 
-void WorldSession::SendSetPhaseShift(uint32 PhaseShift)
+void WorldSession::SendSetPhaseShift(uint32 phaseShift)
 {
-    WorldPacket data(SMSG_SET_PHASE_SHIFT, 4);
-    data << uint32(PhaseShift);
-    SendPacket(&data);
+    WorldPackets::Misc::PhaseShiftChange phaseShiftChange;
+    phaseShiftChange.Phaseshift = phaseShift;
+    SendPacket(phaseShiftChange.Write());
 }
 
 void WorldSession::HandleInstanceLockResponse(WorldPacket& recvPacket)
